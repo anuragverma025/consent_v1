@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Governance Console — Beyond Eternity (PS 6)</title>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-text: #047857;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --red-text: #b91c1c;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --amber-text: #b45309;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --blue-text: #1d4ed8;
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Code", Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: #0f172a;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 0 10px;
+      margin-bottom: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 9px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .tab:hover {
+      background: var(--bg-subtle);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--blue-bg);
+      color: var(--primary);
+      font-weight: 600;
+      border-color: var(--blue-border);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .proxy-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--green-text);
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    /* Main Area */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-left h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .topbar-left .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-bar label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .content {
+      padding: 22px 28px 40px;
+      max-width: 1160px;
+      width: 100%;
+    }
+
+    /* Guidance Notice */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #78350f;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      margin-bottom: 18px;
+    }
+
+    .banner svg { flex-shrink: 0; margin-top: 2px; color: var(--amber-text); }
+
+    /* Controls & Buttons */
+    input, select, button {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      padding: 6px 12px;
+      background: var(--bg-surface);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    .btn-danger {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    .btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
+
+    .btn-success {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+    .btn-success:hover { background: #047857; border-color: #047857; }
+
+    .btn-warn {
+      background: #ffffff;
+      border-color: #d97706;
+      color: #b45309;
+    }
+    .btn-warn:hover { background: var(--amber-bg); }
+
+    .btn-ghost {
+      background: #ffffff;
+      border-color: var(--border-strong);
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover { background: var(--bg-subtle); color: var(--text); }
+
+    /* Profile + KPI Strip */
+    .profile-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .subject-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      color: #1e293b;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .subject-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .kpi-strip {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .kpi {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      min-width: 118px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .kpi-val { font-size: 16px; font-weight: 700; margin-top: 2px; color: var(--text); }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .sub { font-size: 12px; color: var(--muted); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .bg-green { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+    .bg-red { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+    .bg-amber { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+    .bg-blue { background: var(--blue-bg); color: var(--blue-text); border: 1px solid var(--blue-border); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: var(--bg-page);
+    }
+    tbody tr:hover { background: #f8fafc; }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    code {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #0f172a;
+    }
+
+    pre {
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      margin: 10px 0 0;
+    }
+
+    .hidden { display: none; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nowrap { white-space: nowrap; }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+    }
+    .trace-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 960px) { .trace-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) { .trace-grid { grid-template-columns: 1fr; } }
+    .scope-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .scope-box h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--text); }
+    .scope-box p { margin: 0; font-size: 12.5px; color: var(--text-secondary); }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 14px; }
+      .tabs { flex-direction: row; flex-wrap: wrap; }
+      .tab { width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">
+          <div class="brand-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Privacy Governance</div>
+            <div class="brand-sub">Beyond Eternity &bull; PS 6</div>
+          </div>
+        </div>
+
+        <div class="nav-label">Modules</div>
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('consent', this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            Consent &amp; Enforcement
+          </button>
+          <button class="tab" onclick="switchTab('erasure', this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            Data Lineage &amp; Erasure
+          </button>
+          <button class="tab" onclick="switchTab('breach', this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Breach Detection
+          </button>
+          <button class="tab" onclick="switchTab('scope', this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Scope &amp; Limitations
+          </button>
+          <button class="tab" onclick="switchTab('arch', this)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M17.5 10v4M10 17.5h4"/></svg>
+            Architecture &amp; Flow
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="proxy-status"><span class="dot"></span> Proxy :8080 &rarr; app.py :8000</div>
+        <div>Connected to live <code>shop.db</code>, <code>logs/</code>, and <code>data/</code>.</div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1>Drop-In Privacy Governance Engine</h1>
+          <div class="sub">Operational consent enforcement, multi-layer erasure, and breach reporting</div>
+        </div>
+        <div class="user-bar">
+          <label for="userIdInput">Subject ID</label>
+          <input id="userIdInput" value="user_402" style="width: 112px;" />
+          <button class="btn-primary" onclick="loadAll()">Load Subject</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div><strong>Guidance Only:</strong> This tool provides operational privacy enforcement and audit evidence over <code>seed_app</code>. It does not constitute legal advice or certify legal compliance.</div>
+        </div>
+
+        <div id="userSummary" class="profile-card">Loading subject...</div>
+
+        <!-- TAB 1: CONSENT -->
+        <div id="tab-consent">
+          <div class="card">
+            <div class="row-actions" style="justify-content: space-between; margin-bottom: 14px;">
+              <h2 style="margin:0;">Purpose-by-Purpose Consent Controls</h2>
+              <button class="btn-warn" onclick="testMarketingSend()"><span>Test Live Action: POST /api/marketing/send/<span class="uid-lbl">user_402</span></span></button>
+            </div>
+            <div id="marketingTestResult" class="hidden" style="margin-bottom:14px;"></div>
+            <div id="consentTableWrap" class="table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="row-actions" style="justify-content: space-between; margin-bottom: 12px;">
+              <h2 style="margin:0;">Tamper-Evident Consent Audit Log (SHA-256 Hash Chain)</h2>
+              <button class="btn-ghost" onclick="verifyChain()">Verify Chain Integrity</button>
+            </div>
+            <div id="chainVerifyResult" style="margin-bottom:12px;"></div>
+            <div id="auditLogWrap" class="table-wrap"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ERASURE -->
+        <div id="tab-erasure" class="hidden">
+          <div class="card">
+            <div class="row-actions" style="justify-content: space-between; margin-bottom: 14px;">
+              <h2 style="margin:0;">Multi-Layer Data Lineage Map</h2>
+              <div class="row-actions">
+                <button class="btn-ghost" onclick="loadLineage()">Rescan Layers</button>
+                <button class="btn-warn" onclick="simulateRetentionNotice()">Simulate Advance Notice</button>
+                <button class="btn-warn" onclick="runErasure('retention_expiry')">Execute Retention Expiry</button>
+                <button class="btn-danger" onclick="runErasure('on_demand')">Erase / Anonymise On Demand</button>
+              </div>
+            </div>
+            <div id="lineageWrap" class="table-wrap">Loading lineage...</div>
+          </div>
+
+          <div class="card">
+            <h2>Retention Schedules &amp; Erasure Certificates</h2>
+            <div id="erasureHistoryWrap">Loading history...</div>
+          </div>
+        </div>
+
+        <!-- TAB 3: BREACH -->
+        <div id="tab-breach" class="hidden">
+          <div class="card">
+            <div class="row-actions" style="justify-content: space-between; margin-bottom: 14px;">
+              <h2 style="margin:0;">Breach Detection &amp; Plain-Language Reporting</h2>
+              <div class="row-actions">
+                <button class="btn-ghost" onclick="scanAccessLog()">Scan access.log</button>
+                <button class="btn-danger" onclick="simulateBulkExport()">Simulate Bulk Export: GET /api/admin/export?table=users</button>
+              </div>
+            </div>
+            <div id="breachWrap">Loading incidents...</div>
+          </div>
+        </div>
+
+        <!-- TAB 4: SCOPE -->
+        <div id="tab-scope" class="hidden">
+          <div class="card">
+            <h2>Explicit Coverage &amp; Honest Limitations</h2>
+            <div class="scope-grid">
+              <div class="scope-box">
+                <h4>Covered Live Across Storage</h4>
+                <p><code>shop.db</code> (<code>users</code>, <code>orders</code>, <code>tickets</code>, <code>marketing_list</code>), <code>session_cache.json</code>, <code>analytics/events_*.json</code>, <code>orders_export_*.json</code>, <code>logs/app.log</code> (4 phone formats), and <code>logs/access.log</code>.</p>
+              </div>
+              <div class="scope-box">
+                <h4>Foreign-Key Safe Anonymisation</h4>
+                <p>Non-personal order/financial records in <code>orders</code> and <code>tickets</code> remain intact with zero broken links (verified via <code>PRAGMA foreign_key_check</code>).</p>
+              </div>
+              <div class="scope-box">
+                <h4>Retained Exceptions (Not Hidden)</h4>
+                <p>Immutable backups (<code>users_backup_2026-10-31.json</code>) and copies already sent to external third-party SMS/analytics providers cannot be erased in-place and are flagged explicitly.</p>
+              </div>
+              <div class="scope-box">
+                <h4>Non-Compliance Disclaimer</h4>
+                <p>All certificates, alerts, and regulator incident drafts are operational guidance and audit evidence only—never legal advice or a claim of legal compliance.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: ARCHITECTURE & FLOW -->
+        <div id="tab-arch" class="hidden">
+          <div class="card">
+            <div class="row-actions" style="justify-content: space-between; margin-bottom: 14px;">
+              <div>
+                <h2 style="margin:0;">Drop-In Middleware Architecture (Zero-Rewrite Pattern)</h2>
+                <div class="sub">How requests are intercepted, enforced, audited, and erased across <code>seed_app</code></div>
+              </div>
+              <button class="btn-primary" onclick="runLiveTrace()">Run Live Query Trace</button>
+            </div>
+            <div class="row-actions" style="margin-bottom: 12px;">
+              <span class="sub">Quick Consent Demo for <code>marketing_sms</code>:</span>
+              <button class="btn-success" onclick="quickConsentTrace('granted')">Grant &amp; Trace (200 OK)</button>
+              <button class="btn-danger" onclick="quickConsentTrace('withdrawn')">Withdraw &amp; Trace (403 Blocked)</button>
+            </div>
+
+            <div style="overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:var(--bg-page); padding:16px;">
+              <svg viewBox="0 0 920 250" width="100%" style="min-width:720px; display:block; font-family:var(--font-sans);">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+                  </marker>
+                </defs>
+                <!-- Client -->
+                <rect x="16" y="75" width="150" height="84" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="91" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Client / API Caller</text>
+                <text x="91" y="126" text-anchor="middle" font-size="11" fill="#64748b">Browser &amp; REST</text>
+                <text x="91" y="142" text-anchor="middle" font-size="11" fill="#1d4ed8">http://localhost:8080</text>
+
+                <line x1="166" y1="117" x2="224" y2="117" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                <!-- Privacy Proxy -->
+                <rect x="230" y="34" width="230" height="166" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+                <text x="345" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Privacy Middleware Proxy</text>
+                <text x="345" y="77" text-anchor="middle" font-size="11" fill="#334155">privacy_proxy.py (:8080)</text>
+                <rect x="248" y="92" width="194" height="26" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+                <text x="345" y="109" text-anchor="middle" font-size="11" fill="#0f172a">1. Consent Gate (403 if withdrawn)</text>
+                <rect x="248" y="124" width="194" height="26" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+                <text x="345" y="141" text-anchor="middle" font-size="11" fill="#0f172a">2. Bulk Export Breach Monitor</text>
+                <rect x="248" y="156" width="194" height="26" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+                <text x="345" y="173" text-anchor="middle" font-size="11" fill="#0f172a">3. SHA-256 Audit &amp; Erasure API</text>
+
+                <line x1="460" y1="90" x2="520" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+                <text x="490" y="82" text-anchor="middle" font-size="10" fill="#047857" font-weight="600">If Granted</text>
+
+                <line x1="460" y1="158" x2="520" y2="178" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                <!-- Seed App -->
+                <rect x="526" y="42" width="170" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="611" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Unmodified Seed App</text>
+                <text x="611" y="90" text-anchor="middle" font-size="11" fill="#64748b">app.py (:8000)</text>
+                <text x="611" y="108" text-anchor="middle" font-size="11" fill="#047857">Zero code changes</text>
+
+                <!-- Governance Engine -->
+                <rect x="526" y="144" width="170" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="611" y="170" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Governance Engine</text>
+                <text x="611" y="188" text-anchor="middle" font-size="11" fill="#64748b">privacy_engine.py</text>
+                <text x="611" y="203" text-anchor="middle" font-size="10.5" fill="#64748b">Lineage &amp; Hash Chain</text>
+
+                <line x1="696" y1="85" x2="742" y2="115" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+                <line x1="696" y1="180" x2="742" y2="145" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+                <!-- Storage -->
+                <rect x="748" y="64" width="156" height="132" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                <text x="826" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Real Data Layers</text>
+                <text x="826" y="112" text-anchor="middle" font-size="11" fill="#334155">shop.db (SQLite + FK)</text>
+                <text x="826" y="130" text-anchor="middle" font-size="11" fill="#334155">logs/app.log &amp; access.log</text>
+                <text x="826" y="148" text-anchor="middle" font-size="11" fill="#334155">cache &amp; analytics JSON</text>
+                <text x="826" y="166" text-anchor="middle" font-size="11" fill="#334155">exports JSON</text>
+                <text x="826" y="184" text-anchor="middle" font-size="10.5" fill="#b45309">backups (immutable flag)</text>
+              </svg>
+            </div>
+            <div id="liveTraceOut" class="hidden" style="margin-top:14px;"></div>
+          </div>
+
+          <div class="scope-grid">
+            <div class="card" style="margin-bottom:0;">
+              <h2>How Query Processing Works</h2>
+              <ol style="margin:0; padding-left:18px; color:var(--text-secondary);">
+                <li><strong>Intercept:</strong> Request hits <code>privacy_proxy.py</code> on port <code>8080</code> before reaching <code>app.py</code>.</li>
+                <li><strong>Consent Check:</strong> For <code>POST /api/marketing/send/&lt;id&gt;</code>, middleware queries <code>consent_state</code> for <code>marketing_sms</code>.</li>
+                <li><strong>Enforce:</strong> If <code>withdrawn</code>, proxy blocks with <code>HTTP 403</code>; if <code>granted</code>, forwards to <code>app.py:8000</code>.</li>
+                <li><strong>Breach Monitor:</strong> On <code>GET /api/admin/export</code>, proxy inspects row count (&gt;25) and records affected users &amp; exposed fields.</li>
+              </ol>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <h2>How Multi-Layer Erasure Works</h2>
+              <ol style="margin:0; padding-left:18px; color:var(--text-secondary);">
+                <li><strong>Normalize Identifiers:</strong> Generates all 4 phone formats from <code>seed.py</code> plus name, email, and address.</li>
+                <li><strong>FK-Safe Anonymisation:</strong> Redacts PII columns in <code>users</code>, <code>orders</code>, and <code>tickets</code> while keeping <code>order_id</code>, <code>item</code>, and <code>amount</code> intact (<code>PRAGMA foreign_key_check</code> = PASS).</li>
+                <li><strong>JSON &amp; Log Scrubbing:</strong> Deletes <code>marketing_list</code>, <code>session_cache.json</code>, <code>analytics</code>, and redacts <code>app.log</code> lines.</li>
+                <li><strong>Certificate &amp; Exceptions:</strong> Outputs hashed <code>CERT-...</code> and flags immutable backups as <code>retained_immutable_backup</code>.</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let kpiState = { granted: '-', layers: '-', incidents: '-' };
+
+    function uid() {
+      return document.getElementById('userIdInput').value.trim() || 'user_402';
+    }
+
+    function switchTab(name, btn) {
+      ['consent', 'erasure', 'breach', 'scope', 'arch'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    async function quickConsentTrace(action) {
+      await api('/privacy/api/consents/' + encodeURIComponent(uid()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purpose: 'marketing_sms', action })
+      });
+      await loadConsents();
+      await runLiveTrace();
+    }
+
+    async function runLiveTrace() {
+      const target = uid();
+      const box = document.getElementById('liveTraceOut');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="sub">Tracing <code>POST /api/marketing/send/${target}</code> through middleware...</div>`;
+      const { status, data } = await api('/api/marketing/send/' + encodeURIComponent(target), { method: 'POST' });
+      const allowed = status === 200;
+      const steps = [
+        { num: 1, title: 'Intercept', detail: `POST /api/marketing/send/${target} hit privacy_proxy.py (:8080).`, state: 'done' },
+        { num: 2, title: 'Policy Check', detail: `Queried shop.db -> consent_state for (${target}, marketing_sms).`, state: 'done' },
+        allowed
+          ? { num: 3, title: 'Forwarded', detail: 'Consent is GRANTED. Proxied to app.py (:8000) -> HTTP 200.', state: 'done' }
+          : { num: 3, title: 'Blocked (403)', detail: 'Consent is WITHDRAWN. Blocked at proxy; app.py never called.', state: 'blocked' },
+        allowed
+          ? { num: 4, title: 'Storage Write', detail: 'app.py read users & appended marketing_sms_sent to logs/app.log.', state: 'done' }
+          : { num: 4, title: 'Protected', detail: 'Zero SMS sent; logs/app.log protected from unauthorised send.', state: 'skipped' }
+      ];
+      const cards = steps.map(s => `
+        <div class="scope-box" style="border-color:${s.state === 'blocked' ? '#fecaca' : s.state === 'done' ? '#a7f3d0' : '#e2e8f0'}; background:${s.state === 'blocked' ? '#fef2f2' : s.state === 'done' ? '#ecfdf5' : '#f8fafc'};">
+          <div class="row-actions" style="justify-content:space-between; margin-bottom:6px;">
+            <h4>${s.num}. ${s.title}</h4>
+            <span class="badge ${s.state === 'blocked' ? 'bg-red' : s.state === 'done' ? 'bg-green' : 'bg-amber'}">${s.state.toUpperCase()}</span>
+          </div>
+          <p>${s.detail}</p>
+        </div>
+      `).join('');
+      box.innerHTML = `<h3 style="margin-top:4px;">Live Execution Trace (${target}) &mdash; HTTP ${status}</h3>
+        <div class="trace-grid" style="margin-bottom:12px;">${cards}</div>
+        <pre>${JSON.stringify(data, null, 2)}</pre>`;
+    }
+
+    async function api(path, opts) {
+      const res = await fetch(path, opts);
+      const data = await res.json();
+      return { status: res.status, data };
+    }
+
+    function downloadJson(filename, obj) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function renderProfileCard(user) {
+      const name = user.name || uid();
+      const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+      document.getElementById('userSummary').innerHTML = `
+        <div class="subject-info">
+          <div class="avatar">${initials}</div>
+          <div>
+            <div><strong>${name}</strong> &nbsp;<code>${user.id || uid()}</code></div>
+            <div class="subject-meta">
+              <span>Email: <strong>${user.email || 'N/A'}</strong></span>
+              <span>&bull; Phone: <strong>${user.phone || 'N/A'}</strong></span>
+              <span>&bull; City: <strong>${user.city || 'N/A'}</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi"><div class="kpi-label">Consents Granted</div><div class="kpi-val" style="color:#047857;">${kpiState.granted}</div></div>
+          <div class="kpi"><div class="kpi-label">Storage Layers</div><div class="kpi-val" style="color:#1d4ed8;">${kpiState.layers}</div></div>
+          <div class="kpi"><div class="kpi-label">Breach Incidents</div><div class="kpi-val" style="color:#b91c1c;">${kpiState.incidents}</div></div>
+        </div>
+      `;
+    }
+
+    async function loadAll() {
+      const u = uid();
+      document.querySelectorAll('.uid-lbl').forEach(el => el.textContent = u);
+      await Promise.all([loadConsents(), loadAuditLog(), loadLineage(), loadErasureHistory(), loadBreaches()]);
+    }
+
+    async function loadConsents() {
+      const { data } = await api('/privacy/api/consents/' + encodeURIComponent(uid()));
+      const grantedCount = data.consents.filter(c => c.status === 'granted').length;
+      kpiState.granted = `${grantedCount} / ${data.consents.length}`;
+      renderProfileCard(data.user || {});
+
+      let html = `<table><thead><tr><th>Purpose</th><th>Data Fields</th><th>Enforced On</th><th>Status</th><th>Action</th></tr></thead><tbody>`;
+      for (const c of data.consents) {
+        const isGranted = c.status === 'granted';
+        const badge = isGranted ? '<span class="badge bg-green">GRANTED</span>' : '<span class="badge bg-red">WITHDRAWN</span>';
+        const nextAction = isGranted ? 'withdrawn' : 'granted';
+        const btnClass = isGranted ? 'btn-danger' : 'btn-success';
+        const btnLabel = isGranted ? 'Withdraw' : 'Grant';
+        html += `<tr>
+          <td><strong>${c.label}</strong><br><span class="sub">${c.description}</span></td>
+          <td class="mono">${c.fields.join(', ')}</td>
+          <td><code class="nowrap">${c.enforced_endpoint}</code></td>
+          <td class="nowrap">${badge}<br><span class="sub mono">${c.updated_at || ''}</span></td>
+          <td><button class="${btnClass}" onclick="toggleConsent('${c.purpose}', '${nextAction}')">${btnLabel}</button></td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      document.getElementById('consentTableWrap').innerHTML = html;
+    }
+
+    async function toggleConsent(purpose, action) {
+      await api('/privacy/api/consents/' + encodeURIComponent(uid()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purpose, action })
+      });
+      await loadConsents();
+      await loadAuditLog();
+    }
+
+    async function testMarketingSend() {
+      const { status, data } = await api('/api/marketing/send/' + encodeURIComponent(uid()), { method: 'POST' });
+      const box = document.getElementById('marketingTestResult');
+      box.classList.remove('hidden');
+      const ok = status === 200;
+      box.innerHTML = `<div class="card" style="border-color:${ok ? '#a7f3d0' : '#fecaca'}; background:${ok ? '#ecfdf5' : '#fef2f2'}; margin:0;">
+        <span class="badge ${ok ? 'bg-green' : 'bg-red'}">HTTP ${status}</span>
+        <strong>${ok ? 'Allowed by middleware (consent granted)' : 'BLOCKED by privacy middleware (consent withdrawn)'}</strong>
+        <pre>${JSON.stringify(data, null, 2)}</pre>
+      </div>`;
+    }
+
+    async function loadAuditLog() {
+      const { data } = await api('/privacy/api/audit/' + encodeURIComponent(uid()));
+      if (!data.entries || data.entries.length === 0) {
+        document.getElementById('auditLogWrap').innerHTML = '<div class="sub">No audit entries for this user yet.</div>';
+        return;
+      }
+      let html = `<table><thead><tr><th>#</th><th>Purpose</th><th>Action</th><th>Timestamp</th><th>Entry Hash (SHA-256)</th></tr></thead><tbody>`;
+      for (const e of data.entries) {
+        html += `<tr>
+          <td>${e.id}</td>
+          <td class="mono">${e.purpose}</td>
+          <td><span class="badge ${e.action === 'granted' ? 'bg-green' : 'bg-red'}">${e.action.toUpperCase()}</span></td>
+          <td class="mono nowrap">${e.timestamp}</td>
+          <td class="mono">${e.entry_hash.slice(0, 24)}...</td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      document.getElementById('auditLogWrap').innerHTML = html;
+    }
+
+    async function verifyChain() {
+      const { data } = await api('/privacy/api/consent/verify');
+      document.getElementById('chainVerifyResult').innerHTML = data.valid
+        ? `<span class="badge bg-green">CHAIN VALID</span> Verified ${data.total_entries} hash-linked entries at ${data.checked_at}. Tip: <code>${(data.tip_hash || '').slice(0, 16)}...</code>`
+        : `<span class="badge bg-red">TAMPER DETECTED</span> Chain broken at entry #${data.broken_at_id}.`;
+    }
+
+    async function loadLineage() {
+      const { data } = await api('/privacy/api/lineage/' + encodeURIComponent(uid()));
+      if (data.error) {
+        document.getElementById('lineageWrap').innerHTML = `<div class="badge bg-red">${data.error}</div>`;
+        return;
+      }
+      kpiState.layers = data.layers.length;
+      const { data: cData } = await api('/privacy/api/consents/' + encodeURIComponent(uid()));
+      renderProfileCard(cData.user || {});
+
+      let html = `<p class="sub" style="margin-bottom:12px;">Tracked phone formats: <code>${data.phone_formats_tracked.join(' | ')}</code></p>`;
+      html += `<table><thead><tr><th>Storage Layer</th><th>Location</th><th>Records</th><th>Status</th><th>Notes</th></tr></thead><tbody>`;
+      for (const l of data.layers) {
+        let b = 'bg-amber';
+        if (l.status.includes('active')) b = 'bg-red';
+        if (l.status.includes('anonymised') || l.status.includes('erased') || l.status.includes('redacted') || l.status === 'none' || l.status === 'absent') b = 'bg-green';
+        html += `<tr>
+          <td class="mono nowrap">${l.layer}</td>
+          <td class="mono">${l.location}</td>
+          <td><strong>${l.records_found}</strong></td>
+          <td><span class="badge ${b}">${l.status}</span></td>
+          <td>${l.note}</td>
+        </tr>`;
+      }
+      html += '</tbody></table>';
+      document.getElementById('lineageWrap').innerHTML = html;
+    }
+
+    async function simulateRetentionNotice() {
+      const { data } = await api('/privacy/api/retention/notice/' + encodeURIComponent(uid()), { method: 'POST' });
+      alert(data.notice);
+      await loadErasureHistory();
+    }
+
+    async function runErasure(triggerType) {
+      const { data } = await api('/privacy/api/erase/' + encodeURIComponent(uid()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trigger_type: triggerType })
+      });
+      if (data.error) { alert(data.error); return; }
+      await loadAll();
+    }
+
+    async function loadErasureHistory() {
+      const { data } = await api('/privacy/api/erasure/history/' + encodeURIComponent(uid()));
+      let html = '<h3>Scheduled Retention</h3>';
+      if (data.retention_schedules.length) {
+        html += '<div class="table-wrap"><table><thead><tr><th>Category</th><th>Scheduled Expiry</th><th>Advance Notice Sent</th><th>Status</th></tr></thead><tbody>';
+        for (const s of data.retention_schedules) {
+          html += `<tr><td>${s.data_category}</td><td class="mono nowrap">${s.scheduled_expiry_at}</td><td>${s.advance_notice_sent ? 'Yes (' + s.advance_notice_at + ')' : 'No'}</td><td><span class="badge bg-blue">${s.status}</span></td></tr>`;
+        }
+        html += '</tbody></table></div>';
+      } else {
+        html += '<div class="sub">No retention schedule entries for this subject.</div>';
+      }
+
+      html += '<h3 style="margin-top:18px;">Erasure Certificates (Guidance Evidence)</h3>';
+      if (data.certificates.length) {
+        window.__certs = data.certificates;
+        data.certificates.forEach((c, idx) => {
+          html += `<div class="card" style="background:var(--bg-page);">
+            <div class="row-actions" style="justify-content:space-between;">
+              <strong>${c.cert_id}</strong>
+              <div class="row-actions">
+                <span class="badge ${c.fk_integrity_ok ? 'bg-green' : 'bg-red'}">FK Integrity: ${c.fk_integrity_ok ? 'PASS' : 'FAIL'}</span>
+                <button class="btn-ghost" onclick="downloadJson('${c.cert_id}.json', window.__certs[${idx}])">Download JSON</button>
+              </div>
+            </div>
+            <div class="sub">Trigger: ${c.trigger_type} &bull; Created: ${c.created_at} &bull; SHA-256: <code>${c.cert_hash.slice(0, 20)}...</code></div>
+            <pre>${JSON.stringify({ layers_summary: c.layers_summary, retained_exceptions: c.retained_exceptions, guidance: c.guidance }, null, 2)}</pre>
+          </div>`;
+        });
+      } else {
+        html += '<div class="sub">No erasure certificates issued yet for this subject.</div>';
+      }
+      document.getElementById('erasureHistoryWrap').innerHTML = html;
+    }
+
+    async function scanAccessLog() {
+      const { data } = await api('/privacy/api/breach/scan', { method: 'POST' });
+      alert(`Scanned ${data.scanned} access.log lines. New incidents detected: ${data.new_incidents}`);
+      await loadBreaches();
+    }
+
+    async function simulateBulkExport() {
+      await fetch('/api/admin/export?table=users');
+      await loadBreaches();
+    }
+
+    async function loadBreaches() {
+      const { data } = await api('/privacy/api/breach/incidents');
+      kpiState.incidents = data.incidents ? data.incidents.length : 0;
+      const { data: cData } = await api('/privacy/api/consents/' + encodeURIComponent(uid()));
+      renderProfileCard(cData.user || {});
+
+      if (!data.incidents || data.incidents.length === 0) {
+        document.getElementById('breachWrap').innerHTML = '<div class="sub">No breach incidents recorded yet. Click "Simulate Bulk Export" or "Scan access.log".</div>';
+        return;
+      }
+      window.__incidents = data.incidents;
+      let html = '';
+      data.incidents.forEach((inc, idx) => {
+        html += `<div class="card" style="background:var(--bg-page); border-color:#fecaca;">
+          <div class="row-actions" style="justify-content:space-between;">
+            <strong>${inc.incident_id} &mdash; ${inc.source_endpoint}</strong>
+            <div class="row-actions">
+              <span class="badge bg-red">${inc.rows_exposed} rows exposed (${inc.affected_users_count} people)</span>
+              <button class="btn-ghost" onclick="downloadJson('${inc.incident_id}_regulator_draft.json', window.__incidents[${idx}].regulator_draft)">Download Regulator Draft</button>
+            </div>
+          </div>
+          <div class="sub">Detected: ${inc.detected_at} &bull; Actor: <code>${inc.actor}</code> &bull; Includes <code>user_402</code>: <strong>${inc.includes_user_402 ? 'YES' : 'NO'}</strong></div>
+          <p><strong>Exposed Fields:</strong> <code>${inc.exposed_fields.join(', ')}</code></p>
+          <p><strong>Plain-Language User Alert:</strong><br>${inc.user_alert_text}</p>
+          <details>
+            <summary style="cursor:pointer; color:var(--primary); font-weight:600;">View Structured Regulator Incident Report Draft (Guidance)</summary>
+            <pre>${JSON.stringify(inc.regulator_draft, null, 2)}</pre>
+          </details>
+        </div>`;
+      });
+      document.getElementById('breachWrap').innerHTML = html;
+    }
+
+    loadAll();
+  </script>
+</body>
+</html>
