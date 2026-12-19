@@ -165,7 +165,7 @@ export function ArchitecturePanel({ subjectId }: ArchitecturePanelProps) {
         </div>
 
         <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: 8, background: 'var(--bg-page)', padding: 16 }}>
-          <svg viewBox="0 0 920 250" width="100%" style={{ minWidth: 720, display: 'block', fontFamily: 'var(--font-sans)' }}>
+          <svg viewBox="0 0 920 250" preserveAspectRatio="xMidYMid meet" style={{ width: '100%', height: 'auto', minWidth: 560, display: 'block', fontFamily: 'var(--font-sans)' }}>
             <defs>
               <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
